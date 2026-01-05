@@ -76,41 +76,114 @@ zstyle ':omz:update' mode auto       # update automatically without asking
 
 . "$HOME/.local/bin/env"
 
+# ==================================================
 # Aliases
+# ==================================================
 alias text='gnome-text-editor'
 alias ls='ls --color'
 alias c='clear'
 alias pyserve='ip=$(hostname -I | awk "{print \$1}"); echo "Server started at: http://$ip:8000"; python3 -m http.server --bind $ip 8000'
-alias zshrc='sudo nano ~/.zshrc'
+alias .zshrc='sudo nano ~/.zshrc'
+alias szshrc='source ~/.zshrc'
+alias installed_apps='( echo "= APT Packages =" && apt list --installed 2>/dev/null && echo -e "\n= Snap Packages =" && snap list 2>/dev/null && echo -e "\n= Flatpak Packages =" && flatpak list 2>/dev/null ) > installed_apps.txt'
 
+# ==================================================
+# Daily Commands
+# ==================================================
+# sudo freshclam
+# clamscan filename
+# sudo apt update && sudo apt upgrade
+# ( echo "= APT Packages =" && apt list --installed 2>/dev/null && echo -e "\n= Snap Packages =" && snap list 2>/dev/null && echo -e "\n= Flatpak Packages =" && flatpak list 2>/dev/null ) > installed_apps.txt
+# sudo npm install -g @google/gemini-cli@latest
+# bun upgrade
+# sdkmanager --licenses , sdkmanager --version ,  sdkmanager --update
 
+# ==================================================
 # Virus Scan
+# ==================================================
 # virus database update : sudo freshclam
 # clamscan file
 
-# Paths
+# ==================================================
+# Base PATH (system + user)
+# ==================================================
 export PATH="$HOME/.local/bin:/snap/bin:/usr/share/code/bin:$PATH"
-export JAVA_HOME=/usr/lib/jvm/jdk-24.0.1-oracle-x64
-export PATH=$JAVA_HOME/bin:$PATH
 
-export SCRCPY_PATH=$HOME/scrcpy-linux-x86_64-v3.3.3
-export ANDROID=$HOME/Android
-export PATH=$ANDROID/cmdline-tools/bin:$ANDROID/platform-tools:$ANDROID_SDK:$FLUTTER/bin:$PATH
-export ANDROID_SDK=$HOME/Android
-export FLUTTER=$ANDROID/flutter
+# ==================================================
+# Java (REQUIRED for Android / Gradle)
+# ==================================================
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+export PATH="$JAVA_HOME/bin:$PATH"
+
+# ==================================================
+# Gradle (manual install in /opt)
+# commands to manually install gradle give this to ai and change symlink
+# cd /opt
+# sudo wget https://services.gradle.org/distributions/gradle-8.7-bin.zip
+# sudo unzip gradle-8.7-bin.zip
+# sudo ln -s /opt/gradle-8.7 /opt/gradle
+# ==================================================
+export GRADLE_HOME=/opt/gradle
+export PATH="$GRADLE_HOME/bin:$PATH"
+
+# ==================================================
+# Android SDK (BEST PRACTICE — DO NOT DEVIATE)
+# from scratch installation
+# mkdir -p ~/Android/cmdline-tools
+# cd ~/Android
+# cd ~/Android/cmdline-tools
+# wget https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+# unzip commandlinetools-linux-*.zip
+# mv cmdline-tools latest
+# rm commandlinetools-linux-*.zip
+# ==================================================
+export ANDROID_SDK_ROOT="$HOME/Android"
+export ANDROID_HOME="$ANDROID_SDK_ROOT"
+
+export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH"
+export PATH="$ANDROID_SDK_ROOT/platform-tools:$PATH"
+export PATH="$ANDROID_SDK_ROOT/emulator:$PATH"
+
+# ==================================================
+# Flutter (inside Android SDK tree)
+# ==================================================
+export FLUTTER_HOME="$ANDROID_SDK_ROOT/flutter"
+export PATH="$FLUTTER_HOME/bin:$PATH"
+
+# ==================================================
+# scrcpy
+# ==================================================
+export SCRCPY_PATH="$HOME/scrcpy-linux-x86_64-v3.3.3"
+export PATH="$SCRCPY_PATH:$PATH"
+
+# ==================================================
+# Go
+# ==================================================
+export GOPATH="$HOME/go"
+export PATH="$GOPATH/bin:$PATH"
+
+# ==================================================
+# Herd Lite / PHP
+# ==================================================
+export PATH="/home/parth/.config/herd-lite/bin:$PATH"
+export PHP_INI_SCAN_DIR="/home/parth/.config/herd-lite/bin:$PHP_INI_SCAN_DIR"
+
+# ==================================================
+# Misc
+# ==================================================
 export MOBSF_ANALYZER_IDENTIFIER="127.0.0.1:655"
-export PATH=$PATH:$(go env GOPATH)/bin
 
-# Set the directory we want to store zinit and plugins
+# ==================================================
+# Zinit
+# ==================================================
 ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
 
-# Download Zinit, if it's not there yet
 if [ ! -d "$ZINIT_HOME" ]; then
    mkdir -p "$(dirname $ZINIT_HOME)"
    git clone https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
 fi
 
-# Source/Load zinit
+# Source/Load zinit (ONLY ONCE)
 source "${ZINIT_HOME}/zinit.zsh"
 
 # Add in Powerlevel10k (instant prompt enabled)
@@ -163,29 +236,9 @@ zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls --color $realpath'
 # Shell integrations
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
-### Added by Zinit's installer
-if [[ ! -f $HOME/.local/share/zinit/zinit.git/zinit.zsh ]]; then
-    print -P "%F{33} %F{220}Installing %F{33}ZDHARMA-CONTINUUM%F{220} Initiative Plugin Manager (%F{33}zdharma-continuum/zinit%F{220})…%f"
-    command mkdir -p "$HOME/.local/share/zinit" && command chmod g-rwX "$HOME/.local/share/zinit"
-    command git clone https://github.com/zdharma-continuum/zinit "$HOME/.local/share/zinit/zinit.git" && \
-        print -P "%F{33} %F{34}Installation successful.%f%b" || \
-        print -P "%F{160} The clone has failed.%f%b"
-fi
+# bun completions
+[ -s "/home/parth/.bun/_bun" ] && source "/home/parth/.bun/_bun"
 
-source "$HOME/.local/share/zinit/zinit.git/zinit.zsh"
-autoload -Uz _zinit
-(( ${+_comps} )) && _comps[zinit]=_zinit
-
-# Load a few important annexes
-zinit light-mode for \
-    zdharma-continuum/zinit-annex-as-monitor \
-    zdharma-continuum/zinit-annex-bin-gem-node \
-    zdharma-continuum/zinit-annex-patch-dl \
-    zdharma-continuum/zinit-annex-rust
-
-### End of Zinit's installer chunk
-
-## daily commands
-# sudo freshclam
-# sudo apt update && sudo apt upgrade
-# clamscan filename
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
